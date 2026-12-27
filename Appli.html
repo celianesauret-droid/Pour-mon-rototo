@@ -1,0 +1,513 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bulle de Douceur pour mon Rototo</title>
+    <!-- Chargement de Tailwind CSS pour une mise en page fluide et réactive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Polices douces et élégantes (Quicksand pour la rondeur, Lora pour la chaleur) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Palette de couleurs bleues zen, douces et réconfortantes */
+        :root {
+            --bg-cream: #F0F7FB;      /* Bleu glacier très pâle */
+            --bg-peach: #DFEEF8;      /* Bleu ciel pastel */
+            --bg-sage: #E0F2F1;       /* Sarcelle très léger */
+            --bg-lavender: #E5E8F6;   /* Bleu lavande très doux */
+            --btn-idle-1: #C5E1EF;    /* Bleu ciel poudré */
+            --btn-idle-2: #D4E4EE;    /* Bleu brume */
+            --btn-active-1: #99CCE5;  /* Bleu lagon doux */
+            --btn-active-2: #BFC9EA;  /* Lavande bleuté tendre */
+            --text-dark: #2C4156;     /* Bleu nuit très doux */
+            --text-muted: #58728A;    /* Bleu ardoise apaisant */
+        }
+
+        /* Empêcher la sélection de texte et le menu contextuel sur mobile lors de l'appui long */
+        * {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, var(--bg-cream) 0%, var(--bg-peach) 35%, var(--bg-sage) 70%, var(--bg-lavender) 100%);
+            background-size: 300% 300%;
+            animation: gradientFlow 22s ease infinite;
+            color: var(--text-dark);
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        .font-serif-soft {
+            font-family: 'Lora', serif;
+        }
+
+        /* Animation très lente et apaisante de l'arrière-plan */
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Animation de respiration douce au repos pour le bouton */
+        @keyframes breathe {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 15px 45px rgba(100, 150, 190, 0.22), inset 0 0 25px rgba(255, 255, 255, 0.65);
+            }
+            50% {
+                transform: scale(1.045);
+                box-shadow: 0 22px 60px rgba(100, 150, 190, 0.35), inset 0 0 35px rgba(255, 255, 255, 0.9);
+            }
+        }
+
+        /* Le bouton organique principal */
+        .zen-button {
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #FFFFFF 0%, var(--btn-idle-1) 45%, var(--btn-idle-2) 100%);
+            animation: breathe 6.5s ease-in-out infinite;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.6s ease,
+                        background 0.8s ease;
+            position: relative;
+            z-index: 20;
+            cursor: pointer;
+        }
+
+        /* État lorsque le bouton est maintenu appuyé */
+        .zen-button.pressing {
+            animation: none;
+            transform: scale(1.16);
+            background: radial-gradient(circle at 30% 30%, #F7FBFF 0%, var(--btn-active-1) 48%, var(--btn-active-2) 100%);
+            box-shadow: 0 25px 80px rgba(120, 175, 215, 0.55), 0 0 50px rgba(185, 200, 235, 0.65), inset 0 0 40px rgba(255, 255, 255, 0.92);
+        }
+
+        /* Ondes concentriques fluides (ripples) */
+        .ripple-wave {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.4);
+            opacity: 0;
+            z-index: 5;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            background: radial-gradient(circle, rgba(153, 204, 229, 0.25) 0%, rgba(197, 225, 239, 0.14) 55%, rgba(191, 201, 234, 0) 75%);
+            animation: expandWave 4.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .ripple-wave.final-wave {
+            border-color: rgba(255, 255, 255, 0.95);
+            background: radial-gradient(circle, rgba(191, 201, 234, 0.3) 0%, rgba(153, 204, 229, 0.18) 50%, rgba(255, 255, 255, 0) 80%);
+            animation: expandWave 5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes expandWave {
+            0% {
+                transform: translate(-50%, -50%) scale(0.35);
+                opacity: 0.85;
+            }
+            60% {
+                opacity: 0.35;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(4.8);
+                opacity: 0;
+            }
+        }
+
+        /* Jauge circulaire SVG autour du bouton */
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.15s linear, stroke 0.6s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Transition douce pour les textes réconfortants */
+        .message-fade {
+            transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+        .message-hidden {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        .message-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Effet de flottement discret pour les petits éléments */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-soft {
+            animation: gentleFloat 5s ease-in-out infinite;
+        }
+
+        /* Carte en verre dépoli très douce */
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.58);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            box-shadow: 0 8px 30px rgba(80, 120, 155, 0.08);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col items-center justify-between py-8 px-5 sm:py-12 relative">
+
+    <!-- Conteneur dynamique pour les ondes qui se propagent -->
+    <div id="rippleContainer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- En-tête épuré et doux -->
+    <header class="text-center z-10 max-w-md w-full">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-pill text-xs sm:text-sm font-medium text-[#58728A] mb-3 float-soft">
+            <span>🐾</span>
+            <span>Pour mon Rototo, avec tout mon amour</span>
+        </div>
+        <h1 class="font-serif-soft text-2xl sm:text-3xl font-medium text-[#2C4156] tracking-wide">
+            Ta bulle de décompression
+        </h1>
+    </header>
+
+    <!-- Zone centrale : Message réconfortant + Bouton organique -->
+    <main class="flex flex-col items-center justify-center flex-1 w-full max-w-lg z-10 gap-8 sm:gap-10">
+
+        <!-- Zone d'affichage des phrases douces -->
+        <div class="h-24 sm:h-28 flex items-center justify-center px-4 text-center w-full">
+            <p id="comfortMessage" class="font-serif-soft italic text-lg sm:text-2xl text-[#2C4156] leading-relaxed message-fade message-visible">
+                Pose ton doigt ici et laisse le monde ralentir, mon Rot...
+            </p>
+        </div>
+
+        <!-- Bouton central entouré de sa jauge circulaire -->
+        <div class="relative flex items-center justify-center w-64 h-64 sm:w-72 sm:h-72">
+            <!-- Halo lumineux d'arrière-plan qui s'intensifie à l'appui -->
+            <div id="ambientHalo" class="absolute inset-0 rounded-full bg-gradient-to-tr from-[#99CCE5]/40 via-[#BFC9EA]/35 to-[#C5E1EF]/45 blur-2xl scale-90 transition-all duration-700 pointer-events-none"></div>
+
+            <!-- SVG de la jauge circulaire progressive -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none z-10" viewBox="0 0 260 260">
+                <!-- Cercle de fond très discret -->
+                <circle
+                    cx="130" cy="130" r="118"
+                    fill="none"
+                    stroke="rgba(255, 255, 255, 0.65)"
+                    stroke-width="4"
+                />
+                <!-- Cercle de progression qui se remplit -->
+                <circle
+                    id="progressCircle"
+                    class="progress-ring-circle"
+                    cx="130" cy="130" r="118"
+                    fill="none"
+                    stroke="#6CA6CD"
+                    stroke-width="6"
+                    stroke-linecap="round"
+                    stroke-dasharray="741.4"
+                    stroke-dashoffset="741.4"
+                />
+            </svg>
+
+            <!-- Le grand bouton tactile -->
+            <button
+                id="zenButton"
+                type="button"
+                aria-label="Maintiens appuyé pour décompresser"
+                class="zen-button w-44 h-44 sm:w-52 sm:h-52 flex flex-col items-center justify-center text-center p-4 focus:outline-none"
+            >
+                <span id="buttonIcon" class="text-3xl sm:text-4xl mb-2 transition-transform duration-500">🌊</span>
+                <span id="buttonLabel" class="text-sm sm:text-base font-semibold text-[#2C4156] tracking-wide transition-opacity duration-300">
+                    Maintiens appuyé
+                </span>
+                <span id="holdTimerLabel" class="text-xs font-medium text-[#58728A] mt-1 opacity-80">
+                    Respire doucement
+                </span>
+            </button>
+        </div>
+
+        <!-- Petit indicateur discret de niveau de zénitude en cours -->
+        <div class="w-48 sm:w-56 flex flex-col items-center gap-1.5 opacity-90">
+            <div class="flex justify-between w-full text-xs font-medium text-[#58728A] px-1">
+                <span>Niveau de zénitude</span>
+                <span id="zenLevelText">0%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white/65 overflow-hidden shadow-inner">
+                <div id="zenProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#B2DFDB] via-[#90CAF9] to-[#B39DDB] transition-all duration-300" style="width: 0%;"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Pied de page : Compteurs discrets de calme et de ronrons de Smoky -->
+    <footer class="z-10 w-full max-w-md flex flex-col items-center gap-3">
+        <div class="glass-pill rounded-3xl px-5 py-3 flex items-center justify-around w-full text-center">
+            <div class="flex flex-col items-center px-2">
+                <span class="text-xs text-[#58728A] font-medium">Calme accumulé</span>
+                <span id="totalCalmTime" class="text-base sm:text-lg font-semibold text-[#2C4156]">0s</span>
+            </div>
+            <div class="h-8 w-px bg-[#58728A]/15"></div>
+            <div class="flex flex-col items-center px-2">
+                <span class="text-xs text-[#58728A] font-medium">Ronrons de Smoky</span>
+                <span id="smokyPurrs" class="text-base sm:text-lg font-semibold text-[#2C4156] flex items-center gap-1">
+                    0 <span class="text-sm">🐱</span>
+                </span>
+            </div>
+        </div>
+        <p class="text-[11px] sm:text-xs text-[#58728A]/85 font-medium">
+            Fait avec tout mon amour pour toi, mon Rototo 💙
+        </p>
+    </footer>
+
+    <script>
+        // --- Configuration et phrases douces personnalisées ---
+        const comfortMessages = [
+            "Respire doucement, mon Rototo...",
+            "Smoky est là tout près de toi, laisse-toi bercer par ses ronrons 🐾",
+            "Laisse toute la pression partir, mon Rot",
+            "Je suis si fière de toi et je t'aime fort 💙",
+            "Tu es ma personne préférée au monde",
+            "Tout va bien aller, je suis là avec toi",
+            "Va faire un gros câlin à Smoky, elle veille sur mon Rototo 🐱",
+            "Relâche tes épaules, décrispe ta mâchoire...",
+            "Tu mérites tellement de douceur et de paix",
+            "Mon cœur sourit dès que je pense à toi, Rot",
+            "Respire un grand coup avec Smoky à tes côtés",
+            "Tu es belle, forte, et profondément aimée",
+            "Smoky t'envoie sa chaleur tout contre toi",
+            "Une grande inspiration... et tout s'apaise 🌊",
+            "Je t'aime plus que tout, mon Rototo d'amour"
+        ];
+
+        const releaseMessages = [
+            "C'est bien, mon Rot. Garde cette douceur avec toi ✨",
+            "Smoky est juste à côté et te fait un petit coup de tête 🐾",
+            "Reviens quand tu veux, ma bulle t'est toujours ouverte 💙",
+            "Doucement... tu es exactement là où tu dois être",
+            "Je t'envoie un énorme câlin tout chaud, mon Rototo"
+        ];
+
+        const buttonIcons = ["🌊", "💧", "✨", "🐾", "💙", "☁️"];
+
+        // --- Éléments du DOM ---
+        const zenButton = document.getElementById('zenButton');
+        const buttonIcon = document.getElementById('buttonIcon');
+        const buttonLabel = document.getElementById('buttonLabel');
+        const holdTimerLabel = document.getElementById('holdTimerLabel');
+        const comfortMessageEl = document.getElementById('comfortMessage');
+        const rippleContainer = document.getElementById('rippleContainer');
+        const progressCircle = document.getElementById('progressCircle');
+        const ambientHalo = document.getElementById('ambientHalo');
+        const zenProgressBar = document.getElementById('zenProgressBar');
+        const zenLevelText = document.getElementById('zenLevelText');
+        const totalCalmTimeEl = document.getElementById('totalCalmTime');
+        const smokyPurrsEl = document.getElementById('smokyPurrs');
+
+        // Circonférence du cercle SVG (2 * PI * r avec r = 118)
+        const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 118;
+        progressCircle.style.strokeDasharray = `${CIRCLE_CIRCUMFERENCE}`;
+        progressCircle.style.strokeDashoffset = `${CIRCLE_CIRCUMFERENCE}`;
+
+        // --- État de l'application ---
+        let isPressing = false;
+        let pressStartTime = 0;
+        let currentHoldSeconds = 0;
+        let totalCalmSeconds = 0;
+        let smokyPurrs = 0;
+        let messageIndex = 0;
+        let rippleInterval = null;
+        let messageInterval = null;
+        let animationFrameId = null;
+
+        // Durée (en secondes) pour remplir un cycle complet de jauge (15s = très apaisant)
+        const CYCLE_DURATION = 15;
+
+        // --- Fonctions utilitaires ---
+        function formatCalmTime(seconds) {
+            const total = Math.floor(seconds);
+            if (total < 60) {
+                return `${total}s`;
+            }
+            const mins = Math.floor(total / 60);
+            const secs = total % 60;
+            return `${mins}m ${secs.toString().padStart(2, '0')}s`;
+        }
+
+        function setComfortMessage(text) {
+            comfortMessageEl.classList.remove('message-visible');
+            comfortMessageEl.classList.add('message-hidden');
+
+            setTimeout(() => {
+                comfortMessageEl.textContent = text;
+                comfortMessageEl.classList.remove('message-hidden');
+                comfortMessageEl.classList.add('message-visible');
+            }, 350);
+        }
+
+        function getNextComfortMessage() {
+            const msg = comfortMessages[messageIndex % comfortMessages.length];
+            messageIndex++;
+            return msg;
+        }
+
+        function getRandomReleaseMessage() {
+            return releaseMessages[Math.floor(Math.random() * releaseMessages.length)];
+        }
+
+        // Création d'une onde concentrique fluide depuis le centre du bouton
+        function spawnRipple(isFinal = false) {
+            const rect = zenButton.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            const wave = document.createElement('div');
+            wave.className = isFinal ? 'ripple-wave final-wave' : 'ripple-wave';
+
+            const baseSize = Math.max(rect.width, rect.height) * 0.95;
+            wave.style.width = `${baseSize}px`;
+            wave.style.height = `${baseSize}px`;
+            wave.style.left = `${centerX}px`;
+            wave.style.top = `${centerY}px`;
+
+            rippleContainer.appendChild(wave);
+
+            // Nettoyer le DOM après la fin de l'animation
+            setTimeout(() => {
+                wave.remove();
+            }, isFinal ? 5200 : 4400);
+        }
+
+        // Mise à jour fluide des jauges et compteurs pendant l'appui
+        function updateHoldLoop() {
+            if (!isPressing) return;
+
+            const now = performance.now();
+            const deltaSeconds = (now - pressStartTime) / 1000;
+            currentHoldSeconds = deltaSeconds;
+
+            const displayTotal = totalCalmSeconds + currentHoldSeconds;
+            totalCalmTimeEl.textContent = formatCalmTime(displayTotal);
+
+            // Calcul des ronrons de Smoky (1 ronron toutes les 4 secondes de détente)
+            const currentSessionPurrs = Math.floor(displayTotal / 4);
+            if (currentSessionPurrs > smokyPurrs) {
+                smokyPurrs = currentSessionPurrs;
+                smokyPurrsEl.innerHTML = `${smokyPurrs} <span class="text-sm">🐱</span>`;
+            }
+
+            // Progression de la jauge circulaire (se remplit doucement puis recommence en boucle douce)
+            const cycleProgress = Math.min((currentHoldSeconds % CYCLE_DURATION) / CYCLE_DURATION, 1);
+            const dashOffset = CIRCLE_CIRCUMFERENCE * (1 - cycleProgress);
+            progressCircle.style.strokeDashoffset = `${dashOffset}`;
+
+            // Pourcentage de zénitude (plafonne à 100% au bout de 15s pour un sentiment d'accomplissement)
+            const zenPercent = Math.min(Math.round((currentHoldSeconds / CYCLE_DURATION) * 100), 100);
+            zenLevelText.textContent = `${zenPercent}%`;
+            zenProgressBar.style.width = `${zenPercent}%`;
+
+            // Affichage discret du temps maintenu
+            holdTimerLabel.textContent = `${currentHoldSeconds.toFixed(1)}s de calme`;
+
+            animationFrameId = requestAnimationFrame(updateHoldLoop);
+        }
+
+        // --- Début de l'appui long ---
+        function startDecompression(e) {
+            if (e) e.preventDefault();
+            if (isPressing) return;
+
+            isPressing = true;
+            pressStartTime = performance.now();
+            currentHoldSeconds = 0;
+
+            zenButton.classList.add('pressing');
+            ambientHalo.classList.remove('scale-90');
+            ambientHalo.classList.add('scale-125', 'opacity-100');
+            progressCircle.style.stroke = '#5B9BD5';
+
+            buttonLabel.textContent = "Je respire...";
+            buttonIcon.textContent = buttonIcons[messageIndex % buttonIcons.length];
+            setComfortMessage(getNextComfortMessage());
+
+            // Onde immédiate puis ondes régulières toutes les 1.1 secondes
+            spawnRipple(false);
+            rippleInterval = setInterval(() => {
+                if (isPressing) spawnRipple(false);
+            }, 1100);
+
+            // Changement de phrase douce toutes les 4.5 secondes pendant l'appui
+            messageInterval = setInterval(() => {
+                if (isPressing) {
+                    setComfortMessage(getNextComfortMessage());
+                    buttonIcon.textContent = buttonIcons[messageIndex % buttonIcons.length];
+                }
+            }, 4500);
+
+            // Lancer la boucle d'animation fluide
+            animationFrameId = requestAnimationFrame(updateHoldLoop);
+        }
+
+        // --- Fin de l'appui long ---
+        function stopDecompression(e) {
+            if (!isPressing) return;
+            isPressing = false;
+
+            // Cumuler le temps de détente de cet appui
+            totalCalmSeconds += currentHoldSeconds;
+            totalCalmTimeEl.textContent = formatCalmTime(totalCalmSeconds);
+
+            clearInterval(rippleInterval);
+            clearInterval(messageInterval);
+            cancelAnimationFrame(animationFrameId);
+
+            // Onde finale douce qui se dissipe lentement
+            spawnRipple(true);
+
+            zenButton.classList.remove('pressing');
+            ambientHalo.classList.remove('scale-125');
+            ambientHalo.classList.add('scale-90');
+            progressCircle.style.stroke = '#6CA6CD';
+
+            buttonLabel.textContent = "Maintiens appuyé";
+            holdTimerLabel.textContent = "Respire doucement";
+            buttonIcon.textContent = "🌊";
+
+            // Afficher un petit message réconfortant de fin
+            if (currentHoldSeconds > 0.8) {
+                setComfortMessage(getRandomReleaseMessage());
+            }
+
+            // Réinitialisation très douce de la jauge circulaire au repos
+            setTimeout(() => {
+                if (!isPressing) {
+                    progressCircle.style.strokeDashoffset = `${CIRCLE_CIRCUMFERENCE}`;
+                }
+            }, 900);
+        }
+
+        // --- Écouteurs d'événements (Souris + Tactile mobile) ---
+        zenButton.addEventListener('mousedown', startDecompression);
+        window.addEventListener('mouseup', stopDecompression);
+        zenButton.addEventListener('mouseleave', () => {
+            if (isPressing) stopDecompression();
+        });
+
+        zenButton.addEventListener('touchstart', startDecompression, { passive: false });
+        window.addEventListener('touchend', stopDecompression);
+        window.addEventListener('touchcancel', stopDecompression);
+
+        // Bloquer le menu contextuel sur appui long sur mobile
+        zenButton.addEventListener('contextmenu', (e) => e.preventDefault());
+    </script>
+</body>
+</html>
+```
